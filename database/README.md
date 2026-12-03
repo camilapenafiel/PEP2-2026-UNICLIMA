@@ -1,22 +1,40 @@
 # Base de datos de UNICLIMA METRICS
 
-Esta carpeta está destinada a los archivos necesarios para preparar o consultar la base de datos de UNICLIMA en SQL Server.
+Esta carpeta contiene los scripts SQL necesarios para documentar y reconstruir la estructura de la base de datos en Microsoft SQL Server.
 
 ## Organización
 
-- `scripts/`: scripts reproducibles de creación y actualización de estructura (tablas, claves, relaciones, índices y vistas).
-- `consultas/`: consultas SQL de consulta, verificación y reportes.
+- `scripts/01_estructura_uniclima.sql`: creación de la base de datos y de su estructura.
+- `consultas/`: consultas SQL de verificación, diagnóstico y reportes.
 
-## Estado actual
+## Script de estructura
 
-En la revisión del repositorio, ambas carpetas contienen únicamente archivos `.gitkeep`. **No se encontró un archivo `.sql` de creación, un backup `.bak` ni una copia de base de datos versionada.**
+El script `scripts/01_estructura_uniclima.sql` se preparó a partir del archivo de estructura exportado desde SQL Server.
 
-Esto significa que clonar el repositorio no basta para crear la base de datos. El equipo debe exportar desde SQL Server un script de esquema, revisarlo para quitar rutas locales, contraseñas y datos privados, y probarlo en una base vacía antes de incorporarlo.
+Incluye:
+- 14 tablas.
+- 1 vista (`dbo.VistaClima`).
+- Claves primarias, claves foráneas y restricciones CHECK/DEFAULT.
 
-## Qué incorporar
+No incluye:
+- Registros de mediciones ni datos de usuarios.
+- Contraseñas ni credenciales de conexión.
+- Procedimientos almacenados propios de la aplicación: la consulta de objetos de la base encontró únicamente siete procedimientos auxiliares para diagramas de SQL Server (`sp_*diagram`).
 
-1. Un script de esquema con tablas, claves primarias, claves foráneas, índices y vistas necesarias.
-2. Scripts adicionales solo si son necesarios para configurar datos de demostración no sensibles.
-3. Consultas SQL usadas por el proyecto, cuando sean útiles para mantenimiento o diagnóstico.
+## Cómo ejecutar
 
-No guardar aquí archivos de base de datos reales con información sensible ni credenciales. No inventar scripts a partir de la estructura esperada: deben generarse desde la base de datos real y probarse.
+1. Abrir SQL Server Management Studio (SSMS).
+2. Conectarse a una instancia de SQL Server con permisos para crear bases de datos.
+3. Abrir `scripts/01_estructura_uniclima.sql`.
+4. Revisar que la base `db_acf741_uniclimadb` no exista ya en esa instancia, o utilizar una instancia de pruebas limpia.
+5. Ejecutar el script completo.
+
+El script conserva el nombre de base de datos esperado por la aplicación y evita rutas físicas específicas de una computadora. SQL Server asigna las rutas MDF/LDF según la configuración de la instancia.
+
+**Importante:** este script crea la estructura vacía; no restaura el historial de mediciones, usuarios ni otros registros de la base original. Para que la aplicación funcione con datos reales, se requiere una copia de datos autorizada o datos de demostración seguros, además de configurar una cadena de conexión válida en el equipo donde se ejecute.
+
+No ejecutar el script sobre una base que ya tenga estas tablas: las instrucciones CREATE TABLE no están diseñadas como migración ni como actualización repetible.
+
+## Seguridad
+
+No guardar contraseñas, cadenas de conexión privadas, respuestas de seguridad ni datos personales reales en el repositorio. No subir archivos MDF/LDF/BAK con datos sensibles sin autorización.
